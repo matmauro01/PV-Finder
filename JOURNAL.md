@@ -5729,3 +5729,18 @@ delete the leftover studies, keep the marked version visible, merge a clean note
   points, Appendix B TTVA table to GNN v2, Appendix B/C/E consistency, typos).
 - Clean version by accepting all edits (script in `outputs/11_16_2026_output/note_final/`),
   2055e6f fast-forwarded to GitLab main. PDFs in `presentations/mattia/11_13_2026_paper/`.
+
+## 2026-11-29 EB note review: meeting summary and plan
+
+- Summary of the EB review meeting (Katy Grimm, Guglielmo Frattari, Paul
+  Gessinger-Befurt) and the Slack follow-up, with a plan and time estimates:
+  `docs/additional_studies/meeting_eb_note_review_2026-11.md`.
+- Checked during the write-up:
+  - PU200 HDF5 files have 1,536 track slots per 40 mm interval. In 288,000
+    sampled intervals the maximum is 1,007 real tracks (mean 114, median 26).
+    The 500 / 270 quoted in the meeting is wrong for PU200.
+  - The low pile-up model e400 is already KDE-free, so no retrain is needed.
+    The last sentence of note Sec. 2.2.2 is stale.
+  - The truth clean/merged split of Fig. 2.6 is still used by the efficiency
+    (clean + merged) and the one-to-one efficiency, so it cannot simply be
+    removed.
