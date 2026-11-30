@@ -5744,3 +5744,14 @@ delete the leftover studies, keep the marked version visible, merge a clean note
   - The truth clean/merged split of Fig. 2.6 is still used by the efficiency
     (clean + merged) and the one-to-one efficiency, so it cannot simply be
     removed.
+
+## 2026-11-29 GNN freeze check: p2c against v2 e527
+
+- `scripts/gnn_v3_matched_vs_v2.py`: paired comparison of a new GNN against v2 at
+  t = 0.94, with the new model's cut matched on an inclusive metric or set by hand.
+  It runs on the saved 14 Nov chain records (CPU, validation events only).
+- p2c is clearly better. At t = 0.40 it beats v2 in 262 of 286 (metric, mu bin)
+  pairs, and only 2 are worse beyond 2 sigma (track purity at mu < 20, 0.3-0.5
+  points). Operating points t = 0.40 and t = 0.50:
+  `docs/evaluation/gnn_freeze_p2c_vs_v2_2026-11-29.md`.
+- Next: choose the cut, then one test-set evaluation before the note numbers change.
