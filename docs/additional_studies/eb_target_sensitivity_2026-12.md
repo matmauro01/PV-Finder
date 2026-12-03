@@ -116,3 +116,35 @@ effect is sigma_vtx-vtx, monotonic in B: -18 um (-8%) for narrower targets,
 +16 um for wider, against 3 um between seeds. Scaled to the real fit
 uncertainty (±10% is about 3 scaled sigma) that is about ±6 um. Written into
 Appendix D of the note (Table D.1) and the L201-206 reply, note commit 89d7fa1.
+
+## Results: 0.02 mm bins (3 Dec 2026)
+
+Saved eval (integral 0.372, width 6, centroid ±6, the production cuts at the
+same physical sizes): eff +0.42 / +0.49 pt, fakes +2.53 / +2.61 per event,
+splits +0.45 / +0.49, HS eff -0.58 / -0.78 pt, sigma_vtx-vtx -79 / -80 um.
+
+The HS loss comes from the width cut: in 12 of the 13 HS misses on r16638 the
+HS peak is present and tall but has fewer than 6 bins above 0.01 (the finer
+model draws it narrower than 0.12 mm); with a smaller width cut a peak is
+found within 0.02 mm of the true HS.
+
+`scripts/eb_studies/bins002_matched.py` re-runs peak finding on the saved
+24,000-bin histograms (no inference): it first replays the saved setting and
+requires the saved peak positions bit for bit in every event, then bisects
+the integral cut at a given width (`--width`) to the production fake rate,
+then runs `compare_variants.py` with a `--matched` arm. Outputs
+`outputs/12_03_2026_output/eb_compare/bins_matched_w{3,4}_<tag>/`
+(width 6 in `bins_matched_<tag>/`).
+
+At the production fake rate (r16638 / r16443):
+
+| width | integral | d eff [pt] | d splits/evt | d HS [pt] | sigma_vtx-vtx [mm] | d 68% [um] |
+|---|---|---|---|---|---|---|
+| 6 | 0.479 / 0.475 | -0.02 / +0.02 | +0.31 / +0.33 | -0.58 / -0.78 | 0.155 / 0.157 | -1.05 / -0.72 |
+| 4 | 0.478 / 0.482 | -0.01 / +0.03 | +0.38 / +0.42 | +0.05 / -0.09 | 0.149 / 0.151 | -1.05 / -0.72 |
+| 3 | 0.481 / 0.485 | -0.02 / +0.02 | +0.50 / +0.55 | +0.05 / -0.09 | 0.145 / 0.147 | -1.10 / -0.73 |
+
+Production: sigma 0.218 / 0.220 mm. Width 4 is quoted in the note (Appendix
+D.3, Table D.2, note commit 6043114): same efficiency and HS efficiency,
+sigma_vtx-vtx about 30% lower, +0.4 splits per event. The cuts were set on
+these (non-test) events; CPU time of the 2,000-bin model not measured.

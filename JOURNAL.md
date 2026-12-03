@@ -5924,3 +5924,16 @@ schedule, seed and epochs.
 - p2c_std (k = 20) still training; evaluation queued (tmux gnneb_eval_p2c_std).
 - Ran on GPUs 2 and 3 next to the EB PV-Finder trainings, capped at 40% of
   GPU memory. EB step rates changed by -7% to +18%.
+
+## 2026-12-03 EB bin-size study (0.02 mm) and GNN k = 6 result in the note
+
+The 0.02 mm s8 retrain, evaluated with the production cuts scaled to the same
+physical sizes, ran at +2.6 fakes per event and lost 0.6-0.8 pt of HS
+efficiency, because the 6-bin width cut removes the sharper HS peaks. New
+`scripts/eb_studies/bins002_matched.py` re-runs peak finding on the saved
+histograms (exact replay check first) and matches the fake rate to
+production. With width 4: same efficiency and HS efficiency, sigma_vtx-vtx
+0.149 / 0.151 mm against 0.218 / 0.220 mm (-30%), +0.4 splits per event.
+Written into note Appendix D.3. The GNN k = 6 retrain result (same physics
+as k = 20 within 0.35 pt, GNN CPU time 94 -> 27 ms per PU200 event) went
+into the L631 reply and the Sec. 7.7 outlook (note commit 6043114).
