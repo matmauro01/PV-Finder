@@ -5954,3 +5954,13 @@ docs/additional_studies/gnn_retrain_eb_2026-12.md.
 - GNN CPU time per PU200 event, 1 thread: p2c 89.7 ms, p2c_std 1.01x,
   p2c_std_k6 0.29x.
 - Not run on the test set.
+
+## 2026-12-03 GNN standardisation result in the EB replies and the note
+
+- p2c_std (k = 20, standardised inputs) gives the same result as p2c: track metrics move by at most 0.11 points per mu bin, and vertex/HS metrics stay within errors. The reason is that p2c already scales its inputs with asinh and fixed physical scales. Details are in docs/additional_studies/gnn_retrain_eb_2026-12.md.
+- Note branch mm-eb-review-2026-12 (7a4838d plus the PDF commit):
+  - L613 reply filled.
+  - L631 reply finalised: the k = 6 gain comes from k alone (k6 against p2c_std gives the same picture). GNN time updated to the interleaved three-model timing, 90 to 26 ms.
+  - Sec. 7.7 outlook gets one sentence on standardisation and the same timing.
+- Both PDFs rebuilt and copied to presentations/mattia/11_13_2026_paper/.
+- Still pending: Sec. 6 (Rocky's answers on G12-G14), L681, and the physics samples (files not on sneezy).
