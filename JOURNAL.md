@@ -5964,3 +5964,10 @@ docs/additional_studies/gnn_retrain_eb_2026-12.md.
   - Sec. 7.7 outlook gets one sentence on standardisation and the same timing.
 - Both PDFs rebuilt and copied to presentations/mattia/11_13_2026_paper/.
 - Still pending: Sec. 6 (Rocky's answers on G12-G14), L681, and the physics samples (files not on sneezy).
+
+## 2026-12-03 Physics samples: files did not arrive before the EB deadline
+
+- Polled every 30 min from 2 Dec 19:09 to 3 Dec 15:12 ET (/share/lazy,
+  data/, home): no VBFH125_ZZ4nu or Zmumu ntuple appeared. lxplus is not
+  reachable from sneezy. The validated driver is ready
+  (`docs/additional_studies/physics_samples_2026-12.md`).

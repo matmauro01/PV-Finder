@@ -4,8 +4,11 @@ Rocky submitted ntuple jobs for two ITk samples with the training geometry:
 VBFH125_ZZ4nu (Higgs to invisible) and Zmumu. They run through the frozen
 note chain (Ch. 4 and 7), PV-Finder against AMVF on the same events.
 
-**Status (2 Dec, 19:30 ET):** driver built and validated on ttbar. Files not
-yet on sneezy; polled every 30 min. Results go in the section below.
+**Status (3 Dec, 15:15 ET):** driver built and validated on ttbar. The files
+never appeared on sneezy before the EB deadline (15:00 ET): polled every
+30 min from 2 Dec 19:09 to 3 Dec 15:12 (`scripts/physics_samples_poll.sh`,
+log in `outputs/12_02_2026_output/physics_samples/poll/`), and lxplus/EOS
+is not reachable from sneezy. Run the driver as soon as the path is known.
 
 ## Driver
 
@@ -103,4 +106,4 @@ Converter check: `root_to_h5.py` reads all branches it needs and converts
 
 ## Results
 
-Pending: the files have not appeared yet.
+Pending: the files had not appeared by the EB deadline (3 Dec 15:00 ET).
