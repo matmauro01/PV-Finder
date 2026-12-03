@@ -5755,3 +5755,20 @@ delete the leftover studies, keep the marked version visible, merge a clean note
   points). Operating points t = 0.40 and t = 0.50:
   `docs/evaluation/gnn_freeze_p2c_vs_v2_2026-11-29.md`.
 - Next: choose the cut, then one test-set evaluation before the note numbers change.
+
+## 2026-12-02 EB studies: target width (B ±10%) and 0.02 mm bins, full s8 retrains
+
+- Decision (Mattia, Lauren): B of sigma(n) = A n^-B + C at ±10% (0.39820,
+  0.32580), A and C fixed; a 0.02 mm-bin s8; full trainings with the exact
+  s8 recipe, plus an s8 seed rerun (seed 7) for the training-to-training spread.
+- Targets for all 62,083,200 sub-events of the six s8 files rebuilt from the
+  ROOT truth (`scripts/eb_studies/build_full_targets.py`). The in-memory
+  nominal rebuild equals the stored target_y_split[:, 0] bit for bit for every
+  sub-event.
+- First attempts with a reduced subset and random-row .npy memmaps stalled
+  the disks (46 GB of dirty pages, workers stuck in D state); replaced by
+  LZF shards written in order. The reduced plan was dropped for full runs.
+- Four trainings on GPUs 0-3 from 18:54-19:08; production s8 re-evaluated on
+  r16638 0-24,999 and r16443 25,000-49,999 (non-test) with the current
+  frozen chain. Details and ETAs:
+  `docs/additional_studies/eb_target_sensitivity_2026-12.md`.
