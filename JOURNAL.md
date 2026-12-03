@@ -5812,3 +5812,63 @@ delete the leftover studies, keep the marked version visible, merge a clean note
 - Files not on sneezy yet; polled every 30 min
   (`scripts/physics_samples_poll.sh`). Details:
   `docs/additional_studies/physics_samples_2026-12.md`.
+
+## 2026-12-02 EB questions: GNN (G15-G19) and sample provenance (G8, G9, G12-G14)
+
+Write-up: `docs/additional_studies/eb_gnn_provenance_2026-12.md`.
+Outputs: `outputs/12_02_2026_output/eb_gnn_prov/`.
+Scripts: `scripts/eb_studies/eb_gnn_*.py` and `eb_prov_*.py`.
+The r16443 test entries were used only for descriptive statistics of the frozen
+models.
+
+### G12/G13: the Run 2 MC reference is AMVF, not IVF (confidence about 90%)
+
+- **Evidence:** the pairwise dz of the stored reco vertices.
+  - It has one dip (half-height 0.77 mm) and no central excess.
+  - It overlays Run 2 data18 (0.79 mm) and Run 3 data (0.75 mm).
+- **Contrast:** Rocky's older 2021 mu = 60 file shows the IVF pattern:
+  half-height 1.25 mm and a central split excess (centre/ring 2.1).
+- **Outcome:** no figure changes are needed.
+- **Track sharing cannot discriminate:** the dumper stores a unique assignment
+  even for HL-LHC AMVF.
+
+### G14: no campaign or period labels in the low pile-up ntuples
+
+- No run number, lumi block or channel branches.
+- The Run 2 MC has one beam-spot configuration.
+- **Proxy:** per beam-spot block (4 blocks in Run 2 data, 7 in Run 3), AMVF
+  recovery and the PVF/AMVF ratio are flat within statistics.
+
+### G8/G9: what is known
+
+- **HL-LHC:** 601229 and 601237, e8481_s4494, r16438/r16633 (PU200) and
+  r16443/r16638 (flat mu).
+  - In-time pile-up only.
+  - The original |eta| < 2.5 file is r16438.
+- **Data:** data18 run 364076, physics_ZeroBias.
+- **Asked of Rocky:** the geometry tag, the releases, the Run 2 MC dataset, the
+  Run 3 datasets and the GRL.
+
+### G17: rank of the correct candidate (PU200, s8, GNN v2)
+
+- **Rank:** at PU200 the correct candidate is beyond |dz| rank 6 for 3.9% of
+  tracks, and beyond 3 on each side for 4.6%.
+- **Where the GNN assigns:** only 0.0023% of tracks assigned at t = 0.94 go
+  beyond rank 6.
+- **Frozen model on smaller graphs:** k = 6 or 3 per side cuts the GNN time
+  3-5x.
+  - At t = 0.94 it loses 6 points of Clean/truth.
+  - With t re-tuned it loses 1 point.
+- **Conclusion:** a smaller graph needs a retrain, which was not run.
+
+### G18-G16: edges, matching, inputs, soft assignment
+
+- **G18, edge balance:** neg/pos is 19.1 at k = 20 and would be 5.3 at k = 6.
+  The loss is BCE with a per-batch pos_weight equal to neg/pos.
+- **G19, matching:** no truth-match variable is stored in the ntuples. The
+  Run 2 README says TMP > 0.5. The ATLAS definition is arXiv:2412.15090
+  Eq. (1), and arXiv:1704.07983 for Run 2.
+- **G16, inputs:** only pT is scaled (by 50 GeV). Everything else is raw.
+- **G15, scores:** the scores are independent sigmoids, not normalised per
+  track, but a calibrated, normalised soft weight is possible without a
+  retrain.

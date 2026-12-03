@@ -63,3 +63,19 @@ python -u src/pv_finder/evaluation/vertex_finding/run_eval_pvf_run3.py \
 | σ_vtx_vtx | 0.303 mm | 0.333 mm |
 | Truth PVs/evt | 22.5 | 22.8 |
 | Pred PVs/evt | 23.0 | 23.5 |
+
+## Provenance (checked 2 Dec 2026)
+
+Details and open questions: `docs/additional_studies/eb_gnn_provenance_2026-12.md`.
+
+- **Data:** data18, run 364076, physics_ZeroBias stream (grid task
+  `user.rgarg.49035490`). The AOD reco tag is unknown, and so is whether the
+  dumper applies a GRL. We apply none.
+- **Run 2 simulation** used in the note:
+  `/share/lazy/rocky/ATLAS_data/Latest_Sept2023/ATLAS_PVFinderData_TruthMatched.root`.
+  - DSID, campaign, tags and release are not recorded anywhere in the files.
+  - The reference vertices are AMVF, not IVF. The pairwise-dz shape matches
+    Run 2 and Run 3 data, and has no IVF split excess.
+  - One simulated beam spot over the whole file; integer flat mu 0-80.
+- **No labels:** the ntuples have no RunNumber, lumiBlock or mcChannelNumber
+  branches.

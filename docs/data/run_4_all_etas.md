@@ -111,3 +111,19 @@ Authentication is the one manual step: run `ssh lxplus true` once (password +
 reuses it and errors out with instructions if none exists.
 
 [arXiv:2412.15090]: https://arxiv.org/pdf/2412.15090
+
+## Provenance (checked 2 Dec 2026)
+
+- **Datasets:** `mc21_14TeV.601229.PhPy8EG_A14_ttbar_hdamp258p75_SingleLep` and
+  `601237 ..._allhad`, `recon.AOD.e8481_s4494_r{16438,16443,16633,16638}`.
+  - The README says "PU=200 FPT, onlyInTimePileup".
+- **Common tags:** all files share e8481_s4494, so they use one simulation
+  geometry.
+- **Same events as before:** the original |eta| < 2.5 PU200 file
+  (`user.rgarg.48173114`) has the same events, truth and AMVF vertices as
+  r16438.
+- **Still to be confirmed with Rocky:**
+  - the geometry tag of s4494 (his March 2026 note names
+    ATLAS-P2-RUN4-04-00-00 / OFLCOND-MC21-SDR-RUN4-03 as the latest);
+  - the release of each r-tag.
+- **Details:** `docs/additional_studies/eb_gnn_provenance_2026-12.md`.
