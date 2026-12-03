@@ -86,7 +86,7 @@ at k = 20 and 1.5 GB at k = 6), with 4 CPU threads and 1 loader worker. None
 of these changes the results: the validation losses of the first epochs
 match an uncapped first attempt exactly.
 
-## Result 1: k = 6 keeps the physics at 3.6x lower GNN cost (G17/G18)
+## Result 1: k = 6 keeps the physics at 3.4-3.6x lower GNN cost (G17/G18)
 
 p2c_std_k6 at its lowest validation-loss epoch (1246, the same as p2c),
 against p2c at the same t (PU200, validation events, %; diff = k6 - p2c with
@@ -144,27 +144,103 @@ PU200 graphs of the v3 campaign, models interleaved
 | p2c (k = 20) | 27,330 | 93.5 | 1 |
 | p2c_std_k6 | 8,199 | 26.7 | 0.28 (0.27-0.30) |
 
-So k = 6 cuts the GNN forward time by 3.6x. That is about the ratio of edges
-(3.3x), and the network is the same. Graph building is not included in the
+So k = 6 cuts the GNN forward time by 3.6x (3.4x in the three-model
+timing below). That is about the ratio of edges (3.3x), as the network is
+the same. Graph building is not included in the
 timing. The absolute times depend on the load of the shared machine (load
 average about 330); the ratio is stable.
 
 **Answer to G17/G18.** Yes. Retrained at k = 6, the GNN gives the same
-physics as at k = 20, at the same cut, with 30% of the edges and 3.6x less
-GNN time. With k = 6 there are about 5 candidates per track that are not the
+physics as at k = 20, at the same cut, with 30% of the edges and 3.4-3.6x
+less GNN time. With k = 6 there are about 5 candidates per track that are not the
 right one, against 19 at k = 20. The softmax + no-vertex loss of p2c has no
 pos_weight, so the balance enters only through the number of competitors in
 each track's softmax.
 
-The k6 run also carries the standardisation. Result 2 (p2c_std, k = 20)
-separates the two effects.
+The k6 run also carries the standardisation. Result 2 shows that the
+standardisation itself changes nothing, so this is the effect of k.
 
 ## Result 2: standardisation (G16)
 
-p2c_std (k = 20) is still training: epoch 683 of 1260 at 08:35 ET on 3 Dec,
-expected to finish about 14:00 ET. Its evaluation starts automatically
-(tmux `gnneb_eval_p2c_std`, same steps as for k6), and this section will be
-filled in then.
+p2c_std (k = 20) at its lowest validation-loss epoch (1249) against p2c at
+the same t (PU200, %; diff = std - p2c with its paired error):
+
+| | p2c, t = 0.40 | std, t = 0.40 | diff | p2c, t = 0.50 | std, t = 0.50 | diff |
+|---|---:|---:|---:|---:|---:|---:|
+| Clean/truth | 51.85 | 51.94 | +0.09 ± 0.06 | 54.38 | 54.37 | -0.01 ± 0.05 |
+| Merged per event | 17.02 | 17.00 | -0.01 ± 0.07 | 12.47 | 12.51 | +0.04 ± 0.05 |
+| Split per event | 1.76 | 1.70 | -0.05 ± 0.03 | 1.10 | 1.08 | -0.02 ± 0.03 |
+| Track efficiency | 63.61 | 63.64 | +0.03 ± 0.01 | 59.54 | 59.58 | +0.04 ± 0.01 |
+| Track purity | 81.27 | 81.25 | -0.02 ± 0.01 | 85.33 | 85.30 | -0.03 ± 0.02 |
+| Track F1 | 71.36 | 71.38 | +0.01 ± 0.01 | 70.14 | 70.16 | +0.02 ± 0.01 |
+| HS reconstructed and selected | 95.77 | 96.30 | +0.53 ± 0.29 | 96.65 | 96.65 | 0.00 ± 0.25 |
+| Clean HS | 95.77 | 95.77 | 0.00 ± 0.42 | 97.18 | 97.36 | +0.18 ± 0.40 |
+| HS purity | 87.76 | 87.73 | -0.03 ± 0.10 | 90.70 | 90.57 | -0.13 ± 0.09 |
+| HS tracks on the HS vertex | 88.99 | 89.07 | +0.08 ± 0.07 | 86.37 | 86.43 | +0.06 ± 0.08 |
+| HS resolution [um] | 8.44 | 8.46 | +0.02 ± 0.09 | 8.49 | 8.56 | +0.07 ± 0.15 |
+
+- Standardisation changes nothing beyond the statistical precision. At
+  t = 0.40, 6 of 286 pairs are worse beyond 2 sigma and 15 better (11 and 8
+  at t = 0.50). Track efficiency, purity and F1 move by at most 0.11 points
+  in any bin. Vertex counts move by at most 0.6 points, at low mu, where the
+  errors are 0.3: Clean/truth at mu 0-10 is +0.3 ± 0.3 (t = 0.40) and
+  +0.6 ± 0.3 (t = 0.50), and -0.4 ± 0.2 at mu 10-20 (t = 0.50).
+- The largest single change is the HS resolution at mu 180-190 (360
+  events): +1.1 ± 0.6 um at t = 0.40 and +1.5 ± 0.6 um at t = 0.50.
+  Inclusive in mu it is +0.07 ± 0.03 um.
+- The operating points carry over: matching p2c's inclusive track purity
+  gives t = 0.399 and 0.500.
+- Against v2 e527, p2c_std at t = 0.40 has 259 of 286 pairs better, 9 worse
+  beyond 1 sigma and 3 beyond 2 sigma (p2c: 262, 8, 2). At t = 0.50 it is
+  232, 40, 31 (p2c: 237, 36, 33).
+- The cost is unchanged: 1.01x p2c's CPU time (one subtraction and one
+  division per input).
+
+**Why.** p2c's inputs already pass through asinh(x / s) with fixed physical
+scales (z0 / 50 mm, significance / 1, |dz| / 0.1 mm). After that every input
+is of order one (std 0.35-4.1), and a per-feature affine map in front of a
+Linear encoder can be absorbed by that layer's weights. Standardisation then
+only changes the optimisation, and the retrain shows that this makes no
+difference here (the network also has LayerNorm in every block, AdamW and
+gradient clipping). G16's concern holds for v2 e527, the network in the note
+now, whose inputs enter raw: mm, and significances up to about 6,700
+(eb_gnn_provenance A4). In p2c the fixed asinh scaling already handles it.
+
+**Separating k from standardisation.** k6 against p2c_std (both
+standardised), PU200, t = 0.40: Clean/truth -0.20 ± 0.06, track F1 0.00,
+Clean HS -0.2 ± 0.3, HS purity -0.05 ± 0.08 (`eval/matched_k6_vs_std/`).
+That is the same picture as k6 against p2c, so Result 1 is the effect of k.
+
+## GNN CPU time, all three models
+
+Forward pass per PU200 event, one thread, 60 r16438 PU200 events, 3 passes,
+models interleaved (`eval/cpu_timing_after_p2c_std.json`; load average
+about 330):
+
+| model | k | edges per event | median [ms] | 16-84% [ms] | ratio to p2c (16-84%) |
+|---|---:|---:|---:|---:|---:|
+| p2c | 20 | 27,330 | 89.7 | 77.2-107.6 | 1 |
+| p2c_std | 20 | 27,330 | 91.3 | 79.0-108.5 | 1.01 (0.99-1.03) |
+| p2c_std_k6 | 6 | 8,199 | 26.3 | 23.8-30.6 | 0.29 (0.28-0.31) |
+
+The earlier k6-only timing gave 0.28. In November an untrained network of
+the same architecture took 108 ms on the same graphs, at a different load.
+Use the ratios, not the absolute times.
+
+## Conclusion
+
+- **G16 (standardisation).** It does not help. p2c_std matches p2c to within
+  the statistical precision on every metric and at both cuts. p2c's fixed
+  asinh scaling already brings every input to order one, and a learned
+  first layer absorbs any further affine rescaling. The note can say that
+  the inputs are scaled with fixed physical scales and that
+  standardisation, checked by retraining, changes no result.
+- **G17/G18 (k).** k = 6 keeps the physics. The retrained network matches
+  p2c (k = 20) at the same cut to a few tenths of a point in every metric
+  and mu bin. It uses 30% of the edges and 3.4-3.6x less GNN CPU time
+  (0.28-0.29x).
+  If speed matters, p2c_std_k6 is a drop-in replacement for p2c, with the
+  same cuts t = 0.40 / 0.50. Its test-set evaluation has not been run.
 
 ## Reproduce
 

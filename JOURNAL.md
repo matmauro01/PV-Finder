@@ -5937,3 +5937,20 @@ production. With width 4: same efficiency and HS efficiency, sigma_vtx-vtx
 Written into note Appendix D.3. The GNN k = 6 retrain result (same physics
 as k = 20 within 0.35 pt, GNN CPU time 94 -> 27 ms per PU200 event) went
 into the L631 reply and the Sec. 7.7 outlook (note commit 6043114).
+
+## 2026-12-03 EB GNN retrains: standardisation result, both runs closed
+
+p2c_std (k = 20, standardised inputs, epoch 1249) is evaluated on the same
+7,500 validation events. Details are in
+docs/additional_studies/gnn_retrain_eb_2026-12.md.
+
+- G16: standardisation does not help. It matches p2c within the statistical
+  precision at both cuts. At PU200, t = 0.40: Clean/truth +0.09 ± 0.06 and
+  track F1 +0.01. Against v2 e527: 259 of 286 pairs better, 3 worse beyond
+  2 sigma (p2c: 262 and 2). The reason is that p2c's fixed asinh scaling
+  already brings the inputs to order one.
+- k6 against p2c_std (both standardised) gives the same small differences
+  as k6 against p2c, so the k = 6 result is the effect of k.
+- GNN CPU time per PU200 event, 1 thread: p2c 89.7 ms, p2c_std 1.01x,
+  p2c_std_k6 0.29x.
+- Not run on the test set.
