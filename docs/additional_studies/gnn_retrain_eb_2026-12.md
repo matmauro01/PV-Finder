@@ -161,8 +161,8 @@ separates the two effects.
 
 ## Result 2: standardisation (G16)
 
-p2c_std (k = 20) is still training: epoch 700 of 1260 at 08:35 ET on 3 Dec,
-expected to finish about 14:30 ET. Its evaluation starts automatically
+p2c_std (k = 20) is still training: epoch 683 of 1260 at 08:35 ET on 3 Dec,
+expected to finish about 14:00 ET. Its evaluation starts automatically
 (tmux `gnneb_eval_p2c_std`, same steps as for k6), and this section will be
 filled in then.
 
