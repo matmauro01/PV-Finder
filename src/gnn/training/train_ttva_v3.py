@@ -31,6 +31,9 @@ once as fixed model buffers and saved in every checkpoint.
 ``torch_threads: n`` (optional) caps the intra-op CPU threads (the default
 of one per core is very slow on the loaded shared machine).
 
+``gpu_mem_fraction: f`` (optional) caps this process at a fraction f of the
+GPU memory, so a shared GPU is never filled by the caching allocator.
+
 ``pv_sigma_preset: <preset>`` (truth-candidate training shards, which carry no
 ``pv.sigma``): each training graph without it gets the preset resolution
 sigma(nTracks) of ``RESOLUTION_PRESETS[<preset>]``, nTracks counted from
@@ -191,6 +194,10 @@ def main(cfg: dict, resume: bool) -> None:
         torch.set_num_threads(int(cfg["torch_threads"]))  # CPU ops only
     device = torch.device(f"cuda:{cfg['device_id']}")
     torch.cuda.set_device(device)
+    if cfg.get("gpu_mem_fraction"):  # cap the caching allocator on a shared GPU
+        torch.cuda.set_per_process_memory_fraction(
+            float(cfg["gpu_mem_fraction"]), device
+        )
     save = Path(cfg["save_folder"])
     save.mkdir(parents=True, exist_ok=True)
     shards = [Path(p) for p in cfg["data_files"]]
@@ -282,6 +289,7 @@ def main(cfg: dict, resume: bool) -> None:
             "val_loss": v["loss"], "monitor": m, "lr": lr, "params": n_params,
             "t_load_s": round(t_load, 1), "t_train_s": round(t_train, 1),
             "t_total_s": round(time.time() - t0, 1),
+            "gpu_peak_gb": round(torch.cuda.max_memory_allocated(device) / 2**30, 2),
             "utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         }  # fmt: skip
         with curve.open("a") as f:

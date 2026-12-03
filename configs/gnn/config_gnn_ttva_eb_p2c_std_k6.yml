@@ -3,7 +3,7 @@
 # model_config.standardize (input mean/std from the training shards, gnn.training.input_stats)
 # and k = 6 candidates per track: shards pre-pruned from the k = 20 ones (gnn.data.knn_prune),
 # knn_prune: 6 also prunes the validation/monitor graphs and is applied at inference.
-# num_workers 1 (was 2), torch_threads 4 (CPU threads) and the GPU; data order and results do not depend on them.
+# num_workers 1 (was 2), torch_threads 4, gpu_mem_fraction 0.4 and the GPU; data order and results do not depend on them.
 data_files:
 - /data/home/matmauro/codice/PV-Finder/data/run4_all_etas/ttva_graphs/chain_s8_v3_20261113_k6/r16638_train_shard_00.pt
 - /data/home/matmauro/codice/PV-Finder/data/run4_all_etas/ttva_graphs/chain_s8_v3_20261113_k6/r16438_thin_shard_00.pt
@@ -103,3 +103,4 @@ runname: ttva_eb_p2c_std_k6
 knn_prune: 6
 input_stats: /data/home/matmauro/codice/PV-Finder/outputs/12_02_2026_output/gnn_retrain_eb/input_stats_p2c_std_k6.json
 torch_threads: 4
+gpu_mem_fraction: 0.4
