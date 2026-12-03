@@ -5902,3 +5902,25 @@ seed-to-seed spread; sigma_vtx-vtx moves by -18 / +16 um for B +/-10% against
 3 um between seeds. Results in docs/additional_studies/eb_target_sensitivity_2026-12.md,
 note Appendix D (Table D.1) and the replies PDF (branch mm-eb-review-2026-12,
 commit 89d7fa1). The 0.02 mm bin-size run is being evaluated.
+
+## 2026-12-03 EB GNN retrains: k = 6 candidates and input standardisation
+
+Two retrains of the note candidate p2c answer EB comments G16 and G17/G18
+(docs/additional_studies/gnn_retrain_eb_2026-12.md). They keep p2c's data,
+schedule, seed and epochs.
+
+- p2c_std adds per-feature input standardisation. Mean and std come from 14
+  of the 70 training shards and are stored as model buffers. The option is
+  off by default (TTVAv3 standardize).
+- p2c_std_k6 also uses k = 6 candidates per track. The k = 20 shards were
+  pruned by |dz| (gnn.data.knn_prune). The pruned graphs are identical to
+  real k = 6 rebuilds on 50 events. 2.7% of positive edges are lost.
+- k6 result, 7,500 validation events: same physics as p2c at the same t.
+  At PU200, t = 0.40: Clean/truth -0.12 ± 0.06, track F1 +0.01, Clean HS
+  -0.2 ± 0.4. No metric loses more than 0.5 points in any mu bin. Against
+  v2 e527: 267 of 286 pairs better, 2 worse beyond 2 sigma (p2c: 262 and 2).
+  GNN CPU time per PU200 event is 0.28x p2c's (26.7 against 93.5 ms, 1
+  thread).
+- p2c_std (k = 20) still training; evaluation queued (tmux gnneb_eval_p2c_std).
+- Ran on GPUs 2 and 3 next to the EB PV-Finder trainings, capped at 40% of
+  GPU memory. EB step rates changed by -7% to +18%.
