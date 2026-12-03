@@ -27,6 +27,13 @@ Common options:
   probability. This is the decision the chain makes (top-1 edge, kept if its
   score >= t).
 
+``standardize=True`` (default off, so older checkpoints and configs are
+unchanged) adds per-feature standardisation (x - mean) / std of every
+encoder input (track, PV including the count / sigma extras, edge), applied
+after the asinh transform. Mean and std are fixed buffers, set once from the
+training graphs with ``set_input_stats`` and saved in the state dict, so
+inference applies exactly the same map.
+
 ``scores(data)`` returns per-edge scores in [0, 1] for either loss; the chain
 replays top-1 + cut on them unchanged.
 """
@@ -120,6 +127,7 @@ class TTVAv3(nn.Module):
         pv_counts: bool = True,
         pv_sigma: bool = False,
         loss: str = "bce",
+        standardize: bool = False,
     ) -> None:
         super().__init__()
         if arch not in ("gat", "ign") or loss not in ("bce", "softmax_null"):
@@ -129,6 +137,9 @@ class TTVAv3(nn.Module):
             heads=heads, dropout=dropout, norm=norm, pv_counts=pv_counts,
             pv_sigma=pv_sigma, loss=loss,
         )  # fmt: skip
+        if standardize:
+            self.config["standardize"] = True
+        self.standardize = standardize
         self.arch, self.loss, self.pv_counts, self.pv_sigma = (
             arch,
             loss,
@@ -141,6 +152,10 @@ class TTVAv3(nn.Module):
         self.register_buffer("s_pv", torch.tensor(PV_SCALES))
         self.register_buffer("s_edge", torch.tensor(EDGE_SCALES))
         n_pv = 2 + 2 * pv_counts + pv_sigma
+        if standardize:
+            for name, n in (("t", 8), ("p", n_pv), ("e", 3)):
+                self.register_buffer(f"in_mean_{name}", torch.zeros(n))
+                self.register_buffer(f"in_std_{name}", torch.ones(n))
         self.enc_t = _mlp(8, h, h, 0.0)
         self.enc_p = _mlp(n_pv, h, h, 0.0)
         mk = (lambda d: nn.LayerNorm(d)) if norm else (lambda d: nn.Identity())
@@ -186,7 +201,8 @@ class TTVAv3(nn.Module):
         if loss == "softmax_null":
             self.null = _mlp(h, h, 1, 0.0)
 
-    def _inputs(self, data: HeteroData):  # noqa: ANN202
+    def raw_inputs(self, data: HeteroData):  # noqa: ANN201
+        """Encoder inputs before standardisation: (xt, xp, e, src, dst)."""
         xt = torch.asinh(data["track"].x.float() / self.s_trk)
         xp = torch.asinh(data["pv"].x.float() / self.s_pv)
         ea = data[E_KEY].edge_attr.float()
@@ -205,6 +221,28 @@ class TTVAv3(nn.Module):
             )
         if extra:
             xp = torch.cat([xp, *extra], dim=1)
+        return xt, xp, e, src, dst
+
+    def set_input_stats(self, stats: dict[str, tuple[list, list]]) -> None:
+        """Set the standardisation buffers from {"t"|"p"|"e": (mean, std)}."""
+        if not self.standardize:
+            raise RuntimeError("model was built with standardize=False")
+        for name in ("t", "p", "e"):
+            mean, std = (torch.as_tensor(v, dtype=torch.float32) for v in stats[name])
+            buf_m = getattr(self, f"in_mean_{name}")
+            if mean.shape != buf_m.shape or std.shape != buf_m.shape:
+                raise ValueError(f"stats '{name}' have shape {tuple(mean.shape)}, expected {tuple(buf_m.shape)}")  # fmt: skip
+            if not torch.all(torch.isfinite(std) & (std > 0)):
+                raise ValueError(f"stats '{name}': std must be finite and > 0")
+            buf_m.copy_(mean)
+            getattr(self, f"in_std_{name}").copy_(std)
+
+    def _inputs(self, data: HeteroData):  # noqa: ANN202
+        xt, xp, e, src, dst = self.raw_inputs(data)
+        if self.standardize:
+            xt = (xt - self.in_mean_t) / self.in_std_t
+            xp = (xp - self.in_mean_p) / self.in_std_p
+            e = (e - self.in_mean_e) / self.in_std_e
         return xt, xp, e, src, dst
 
     def forward(self, data: HeteroData) -> tuple[torch.Tensor, torch.Tensor | None]:

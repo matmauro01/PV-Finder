@@ -19,6 +19,18 @@ next to them makes every checkpoint loadable by ``load_v3``.
 ``model_config: {legacy_v2: true}`` trains the unchanged v1/v2
 ``TTVAGATModel`` (hidden 32, 2 GAT layers) with BCE, as the control.
 
+``knn_prune: k`` (optional): every training, validation and monitor graph is
+pruned to its k nearest candidates per track (``gnn.data.knn_prune``); k is
+written to ``<save_folder>/data_config.json`` and ``chain_inference_v3``
+applies the same k at inference.
+
+``model_config: {standardize: true}`` needs ``input_stats: <json>`` (written by
+``gnn.training.input_stats`` from the training shards); the mean/std are set
+once as fixed model buffers and saved in every checkpoint.
+
+``torch_threads: n`` (optional) caps the intra-op CPU threads (the default
+of one per core is very slow on the loaded shared machine).
+
 ``pv_sigma_preset: <preset>`` (truth-candidate training shards, which carry no
 ``pv.sigma``): each training graph without it gets the preset resolution
 sigma(nTracks) of ``RESOLUTION_PRESETS[<preset>]``, nTracks counted from
@@ -42,6 +54,7 @@ import torch
 import yaml
 from torch_geometric.loader import DataLoader
 
+from gnn.data.knn_prune import prune_graphs
 from gnn.data.root_to_graphs import compute_pv_sigma_preset
 from gnn.models.ttva_gat import TTVAGATModel
 from gnn.models.ttva_v3 import (
@@ -51,6 +64,7 @@ from gnn.models.ttva_v3 import (
     count_parameters,
     softmax_null_loss,
 )
+from gnn.training.input_stats import load_stats
 
 MONITOR_T = (0.5, 0.9, 0.94, 0.97)
 
@@ -173,6 +187,8 @@ def main(cfg: dict, resume: bool) -> None:
     random.seed(seed)
     np.random.seed(seed)
     torch.manual_seed(seed)
+    if cfg.get("torch_threads"):
+        torch.set_num_threads(int(cfg["torch_threads"]))  # CPU ops only
     device = torch.device(f"cuda:{cfg['device_id']}")
     torch.cuda.set_device(device)
     save = Path(cfg["save_folder"])
@@ -183,12 +199,22 @@ def main(cfg: dict, resume: bool) -> None:
             raise FileNotFoundError(p)
     bs, nw = int(cfg["batch_size"]), int(cfg.get("num_workers", 2))
     kw = dict(batch_size=bs, num_workers=nw, prefetch_factor=2 if nw else None)
+    k_prune = cfg.get("knn_prune")
+    k_prune = None if k_prune is None else int(k_prune)
     val = DataLoader(
-        torch.load(cfg["val_file"], weights_only=False), shuffle=False, **kw
-    )
+        prune_graphs(torch.load(cfg["val_file"], weights_only=False), k_prune),
+        shuffle=False, **kw,
+    )  # fmt: skip
     same = Path(cfg["monitor_file"]).resolve() == Path(cfg["val_file"]).resolve()
-    mon = val if same else DataLoader(torch.load(cfg["monitor_file"], weights_only=False), shuffle=False, **kw)  # fmt: skip
-    model = build_model(cfg["model_config"]).to(device)
+    mon = val if same else DataLoader(prune_graphs(torch.load(cfg["monitor_file"], weights_only=False), k_prune), shuffle=False, **kw)  # fmt: skip
+    model = build_model(cfg["model_config"])
+    if getattr(model, "standardize", False):
+        model.set_input_stats(load_stats(cfg["input_stats"]))
+        print(f"input standardisation from {cfg['input_stats']}", flush=True)
+    model = model.to(device)
+    if k_prune is not None or cfg.get("input_stats"):
+        dc = {"knn_prune": k_prune, "input_stats": cfg.get("input_stats")}
+        (save / "data_config.json").write_text(json.dumps(dc, indent=1) + "\n")
     first = next(iter(val)).to(device)
     with torch.no_grad():
         model(first)  # materializes lazy layers of the legacy network
@@ -226,7 +252,7 @@ def main(cfg: dict, resume: bool) -> None:
         t0 = time.time()
         shard = shards[ep % len(shards)]
         gen.manual_seed(seed + ep)
-        data = torch.load(shard, weights_only=False)
+        data = prune_graphs(torch.load(shard, weights_only=False), k_prune)
         if cfg.get("pv_sigma_preset"):
             add_preset_sigma(data, cfg["pv_sigma_preset"])
         t_load = time.time() - t0

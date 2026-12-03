@@ -9,7 +9,10 @@ Step 2 (default, run with ``CUDA_VISIBLE_DEVICES=""``): every model computes
 its per-edge scores (forward + sigmoid or softmax, ``torch.no_grad``, one
 intra-op thread) on every graph. Within each event the models run round-robin
 in an order rotated per event, so load drift on the shared machine affects all
-of them alike (see the CPU timing note of 12 Nov). Reported per model: median
+of them alike (see the CPU timing note of 12 Nov). A model trained on pruned
+graphs (``knn_prune`` beside its checkpoint) runs on the k = 20 graphs pruned
+to its k before timing, as ``chain_inference_v3`` does; graph building is not
+timed. Reported per model: median
 and 16/84% quantiles of the per-event time, and the median of the per-event
 paired ratio to ``--reference``; load average at start and end.
 
@@ -79,28 +82,33 @@ def main() -> None:
         return
     if torch.cuda.is_available():
         raise RuntimeError('run the timing with CUDA_VISIBLE_DEVICES=""')
-    from gnn.evaluation.chain_inference_v3 import load_any
+    from gnn.data.knn_prune import prune_knn
+    from gnn.evaluation.chain_inference_v3 import load_any, model_knn
 
     torch.set_num_threads(1)
     torch.set_num_interop_threads(1)
     cpu = torch.device("cpu")
     blob = torch.load(a.graphs, weights_only=False)
     graphs = blob["graphs"]
-    models = {k: load_any(v, cpu) for k, v in (s.split("=", 1) for s in a.gnn)}
+    specs = dict(s.split("=", 1) for s in a.gnn)
+    models = {k: load_any(v, cpu) for k, v in specs.items()}
+    knn = {k: model_knn(v) for k, v in specs.items()}
+    per_k = {kp: graphs if kp is None else [prune_knn(g, kp) for g in graphs] for kp in set(knn.values())}  # fmt: skip
     names = list(models)
     if a.reference not in names:
         raise ValueError("reference model missing")
     params = {k: sum(p.numel() for p in m.parameters()) for k, m in models.items()}
     load0 = os.getloadavg()
     with torch.no_grad():
-        for g in graphs[: a.warmup]:
-            for m in models.values():
-                m.scores(g)
+        for i in range(min(a.warmup, len(graphs))):
+            for name, m in models.items():
+                m.scores(per_k[knn[name]][i])
         times = {k: [] for k in names}
         for p in range(a.passes):
-            for i, g in enumerate(graphs):
+            for i in range(len(graphs)):
                 k0 = (i + p) % len(names)
                 for name in names[k0:] + names[:k0]:
+                    g = per_k[knn[name]][i]
                     t0 = time.perf_counter()
                     models[name].scores(g)
                     times[name].append(1e3 * (time.perf_counter() - t0))
@@ -110,7 +118,8 @@ def main() -> None:
     for k in names:
         t = np.array(times[k])
         res[k] = {
-            "params": params[k], "median_ms": float(np.median(t)),
+            "params": params[k], "knn_prune": knn[k], "median_ms": float(np.median(t)),
+            "mean_edges": float(np.mean([int(g[("track", "to", "pv")].edge_index.shape[1]) for g in per_k[knn[k]]])),
             "q16_ms": float(np.quantile(t, 0.16)), "q84_ms": float(np.quantile(t, 0.84)),
             "ratio_to_ref_median": float(np.median(t / ref)),
             "ratio_q16": float(np.quantile(t / ref, 0.16)), "ratio_q84": float(np.quantile(t / ref, 0.84)),

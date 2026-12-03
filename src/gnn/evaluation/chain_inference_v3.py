@@ -10,6 +10,11 @@ with the "no vertex" option); per track only the top-1 edge is stored, so
 stores the second-best edge (``targets2_<name>``, ``scores2_<name>``; -1 / 0 for
 tracks with one edge), for working points that fall back to it.
 
+A v3 checkpoint trained on pruned graphs (``knn_prune`` in the
+``data_config.json`` beside it) gets the k = 20 graph pruned to its own k
+(``gnn.data.knn_prune``), exactly as in its training; the k used per model is
+recorded in ``metadata.json``.
+
 ``--candidates truth`` replaces the peaks by the truth vertex list (the exact
 truth-training graphs, ``root_to_graphs.build_graph_from_event``) for the
 "GNN on truth candidates" diagnostic.
@@ -38,6 +43,7 @@ import uproot
 
 from gnn.data.event_selection import iterate_entries
 from gnn.data.graph_construction import create_inference_graph
+from gnn.data.knn_prune import prune_knn
 from gnn.data.root_to_graphs import (
     TRACK_BRANCHES,
     TRUTH_BRANCHES,
@@ -113,6 +119,15 @@ def load_any(path: str, device: torch.device) -> torch.nn.Module:
     return _Legacy(load_gnn(path, device))
 
 
+def model_knn(path: str) -> int | None:
+    """The ``knn_prune`` a v3 checkpoint was trained with (None = unpruned)."""
+    dc = Path(path).parent / "data_config.json"
+    if not dc.exists():
+        return None
+    k = json.loads(dc.read_text()).get("knn_prune")
+    return None if k is None else int(k)
+
+
 def s8_graph(ev, pvf, dm, device):  # noqa: ANN001, ANN201
     """Inference graph on density-model peaks, exactly as chain_inference."""
     f = [ak.to_numpy(ev[k]).astype(np.float32) for k in FEATURES]
@@ -183,7 +198,8 @@ def main() -> None:
         "n_entries": int(len(entries)),
         "entries_sha256": hashlib.sha256(entries.tobytes()).hexdigest(),
         "density": density,
-        "gnn": {k: {"path": v, "sha256": sha256(Path(v))} for k, v in gnn_paths.items()},
+        "gnn": {k: {"path": v, "sha256": sha256(Path(v)), "knn_prune": model_knn(v)}
+                for k, v in gnn_paths.items()},
         "knn": KNN, "pt_scale": PT_SCALE, "chunk": a.chunk, "top2": a.top2,
         "regime_window_mm": HLLHC.match_window_mm, "git": git_state(),
         "torch": torch.__version__, "device": torch.cuda.get_device_name(device),
@@ -202,6 +218,7 @@ def main() -> None:
         pvf = build_pvf_model(str(REPO / dm.checkpoint), device, dm.unet_channels,
                               dm.latent_channels, list(dm.hidden))  # fmt: skip
     gnns = {k: load_any(v, device) for k, v in gnn_paths.items()}
+    prune_k = {k: model_knn(v) for k, v in gnn_paths.items()}
     tree = uproot.open(a.root)["PVFinderData"]
     branches = sorted({*FEATURES, *TRACK_BRANCHES, *TRUTH_BRANCHES, "ActualNumOfInt"})
     t0 = time.monotonic()
@@ -218,11 +235,16 @@ def main() -> None:
             g, n, pz, ph, ps = (
                 truth_graph(ev) if truth else s8_graph(ev, pvf, dm, device)
             )
-            ei = g[("track", "to", "pv")].edge_index.numpy().copy()
-            g = g.to(device)
+            g_dev: dict = {}
             for name, model in gnns.items():
+                kp = prune_k[name]
+                if kp not in g_dev:
+                    gk = g if kp is None else prune_knn(g, kp)
+                    ei_k = gk[("track", "to", "pv")].edge_index.numpy().copy()
+                    g_dev[kp] = (gk.to(device), ei_k)
+                gk, ei = g_dev[kp]
                 with torch.no_grad():
-                    sc = model.scores(g).float().cpu().numpy()
+                    sc = model.scores(gk).float().cpu().numpy()
                 out = top2_edges(sc, ei, n) if a.top2 else best_edges(sc, ei, n)
                 for lst, x in zip(edges[name], out):
                     lst.append(x)
