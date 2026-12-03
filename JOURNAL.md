@@ -5872,3 +5872,23 @@ models.
 - **G15, scores:** the scores are independent sigmoids, not normalised per
   track, but a calibrated, normalised soft weight is possible without a
   retrain.
+
+## 2026-12-02 EB written comments: note edits and replies document
+
+Guglielmo's and Katy's CDS comments saved in
+docs/additional_studies/eb_cds_comments_2026-12.md. Note edits on the GitLab
+branch mm-eb-review-2026-12 (from main v0.3, commits 7a94bac and 5d67361),
+marked with \mmedit/\mmdel. Replies document doc/eb_replies/eb_replies.tex in
+the note repo; PDFs in presentations/mattia/11_13_2026_paper/
+(note_eb_review_2026-12.pdf, eb_replies_2026-12.pdf).
+
+- Decisions: both truth vertices of a shared peak are now merged (no number
+  changes; one-to-one efficiency is the first-step matching); keep k = 20 and
+  AMVF target widths; AMVF caveat paragraph in Sec. 4.1; Sec. 2.2.1-2.2.2
+  rewritten top-down, Fig. 2.2(a) dropped; new Appendix D (target-width
+  sensitivity: PV-Finder resolution curve done, B +-10% retrains running).
+- Numbers come from eb_quick_numbers_2026-12.md and
+  eb_gnn_provenance_2026-12.md.
+- Still pending: B +-10% and 0.02 mm trainings (evaluations about 07:00 ET 3
+  Dec), physics samples (files not on sneezy yet), and Rocky's answers on
+  geometry tag, releases, Run 3 data and truth-matching cut.
