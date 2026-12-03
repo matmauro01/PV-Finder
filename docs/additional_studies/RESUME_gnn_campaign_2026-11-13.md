@@ -36,3 +36,16 @@ first item not marked done. Commit + push this file whenever the table changes.
 | E. Plot/slide fixes + EB deck refresh | me / agent | after D (numbers change) |
 | F. Paper deck fill | agent | after D |
 | G. Note edits + MR | me | DONE 16 Nov: merged to GitLab main (2055e6f, clean, 54 pages) for the EB; marked version on mm-edits-2026-11-13 (bf7119f); summary docs/additional_studies/note_changes_2026-11-16.md. Mattia 16 Nov: note keeps GNN v2 e527 at t = 0.94; p2c (proposal t = 0.5) not in the note |
+
+## EB review work, 2-4 Dec 2026 (read this first after a restart)
+
+Deadline: EB check-in Fri 4 Dec. Replies: note repo branch `mm-eb-review-2026-12`
+(doc/eb_replies/eb_replies.tex), PDFs in presentations/mattia/11_13_2026_paper/.
+
+| item | where | status |
+|---|---|---|
+| B+/B-/0.02 mm/seed7 full s8 retrains | tmux eb_train_*, eb_seed7; doc eb_target_sensitivity_2026-12.md | running; evals auto-start (tmux eb_eval_*), DONE markers in outputs/11_29_2026_output/eb_studies/eval/<name>/<file>/DONE; then run scripts/eb_studies/compare_variants.py and fill Appendix D + replies L201-206 |
+| GNN retrains p2c_std, p2c_std_k6 (G16/G17) | agent; doc gnn_retrain_eb_2026-12.md | started 2 Dec evening; results Fri 4 Dec; fill replies L613, L631 |
+| Physics samples VBF H->inv, Zmumu | scripts/physics_sample_eval.sh; poll scripts/physics_samples_poll.sh | waiting for files from Rocky |
+| Questions to Rocky (geometry tag, releases, Run 2 MC dataset, Run 3 data, truth matching, sample location) | eb_gnn_provenance_2026-12.md, end | sent by Mattia; fill replies Sec. 6 and L681 |
+| Watchdog | outputs/12_02_2026_output/watchdog/eb_watchdog.sh | restart with REPORTED="prod <done names>" |
