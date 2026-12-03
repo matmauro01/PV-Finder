@@ -5892,3 +5892,13 @@ the note repo; PDFs in presentations/mattia/11_13_2026_paper/
 - Still pending: B +-10% and 0.02 mm trainings (evaluations about 07:00 ET 3
   Dec), physics samples (files not on sneezy yet), and Rocky's answers on
   geometry tag, releases, Run 3 data and truth-matching cut.
+
+## 2026-12-03 EB target-width study: B ±10% and seed-7 results
+
+All three retrains (B+10%, B-10%, seed 7) finished and were evaluated at
+Phase-2 step 450k on r16638 0-24,999 and r16443 25,000-49,999 (PU200, no test
+events). Efficiency, fakes and the 68% residual move by no more than the
+seed-to-seed spread; sigma_vtx-vtx moves by -18 / +16 um for B +/-10% against
+3 um between seeds. Results in docs/additional_studies/eb_target_sensitivity_2026-12.md,
+note Appendix D (Table D.1) and the replies PDF (branch mm-eb-review-2026-12,
+commit 89d7fa1). The 0.02 mm bin-size run is being evaluated.

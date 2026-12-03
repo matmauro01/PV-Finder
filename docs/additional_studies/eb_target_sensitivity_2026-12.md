@@ -92,3 +92,27 @@ about 28 it/s in Phase 2). Expected, assuming Phase 2 at about 25 it/s:
 Evaluations start automatically (tmux `eb_eval_<name>`,
 `scripts/eb_studies/wait_and_eval.sh`) when the step-450,000 checkpoint is
 written.
+
+## Results: B ±10% and seed 7 (3 Dec 2026)
+
+`scripts/eb_studies/compare_variants.py`, reference production s8, outputs
+`outputs/12_03_2026_output/eb_compare/all_<tag>/compare.json`. All checks pass
+(replay, bookkeeping, saved sigma, AMVF counts). Paired differences with
+respect to production, r16638 (1,888 events) / r16443 (2,304 events):
+
+| | d eff [pt] | d fakes/evt | d sigma_vtx-vtx [um] | d 68% [um] | d HS [pt] |
+|---|---|---|---|---|---|
+| seed7 | +0.21 / +0.26 | +1.65 / +1.70 | -2.8 / -2.3 | +0.85 / +1.48 | 0.00 / 0.00 |
+| B+10% | -0.22 / -0.21 | +0.98 / +1.16 | -18.6 / -17.5 | +1.03 / +1.02 | -0.05 / -0.35 ± 0.14 |
+| B-10% | -0.21 / -0.09 | -0.74 / -0.77 | +15.8 / +15.2 | -0.66 / -0.47 | -0.05 / -0.13 |
+| AMVF | -3.08 / -3.07 | +0.95 / +1.23 | +80.4 / +83.2 | +0.56 / +0.96 | +0.05 / -0.13 |
+
+Errors: about 0.04 pt (eff), 0.07 (fakes), 1.5 um (sigma), 0.2 um (68%).
+Production: eff 83.22 / 83.06%, 18.6 fakes/evt, sigma 218 / 220 um.
+
+Reading: the seed spread (0.2-0.3 pt eff, 1.7 fakes/evt, up to 1.5 um in the
+68% residual) is as large as the B shifts in these quantities. The only clear
+effect is sigma_vtx-vtx, monotonic in B: -18 um (-8%) for narrower targets,
++16 um for wider, against 3 um between seeds. Scaled to the real fit
+uncertainty (±10% is about 3 scaled sigma) that is about ±6 um. Written into
+Appendix D of the note (Table D.1) and the L201-206 reply, note commit 89d7fa1.
