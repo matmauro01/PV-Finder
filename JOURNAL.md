@@ -5772,3 +5772,40 @@ delete the leftover studies, keep the marked version visible, merge a clean note
   r16638 0-24,999 and r16443 25,000-49,999 (non-test) with the current
   frozen chain. Details and ETAs:
   `docs/additional_studies/eb_target_sensitivity_2026-12.md`.
+
+## 2026-12-02 EB quick numbers (G1/K8, K19, K17, G24, G7/G20, G6)
+
+- New code in `scripts/eb_quick/`, numbers and plots for the EB, all from saved
+  evaluations (no inference): `docs/additional_studies/eb_quick_numbers_2026-12.md`.
+- Full track-count scan of the six PU200 training HDF5 files (62.1 M
+  intervals): max 1,103 real tracks per 40 mm interval, none at 1,536, mean
+  114, 1,370 per event. Eval ROOT files: max 972. The earlier 1,007 was a sample.
+- HS residual at PU200 (half 16-84%): PV-Finder + GNN fit 9.17 um, AMVF
+  9.67 um, histogram peak 12.29 um; the 0.1 mm window is 8-11x these.
+- Shared peaks all called merged: 19,132 truth vertices change clean -> merged
+  (AMVF 19,195); clean truth fraction 64.41 vs 61.12%; Eq. (1) and the
+  one-to-one efficiency (first-step matching, 73.36%) unchanged. 55% of shared
+  pairs are more than 1 sigma_pair apart, 6% more than 3 sigma, 13% more than 0.1694 mm.
+- Fig. 2.3 with PV-Finder vertices: A = 0.149 mm, B = 0.276, C = -0.034 mm
+  (chi2/ndf 9.0) vs AMVF on the same held-out events 0.145 / 0.312 / -0.026
+  (6.8); the curves agree to within a few percent for n_trk 2-75.
+- Efficiency vs truth n_trk and vs sum pT of truth-matched reco tracks, fakes
+  and splits vs local density, and vertices per event vs mu (HL-LHC and low
+  pile-up, MC and data) added with PV-Finder vs AMVF on the same events.
+- All analysis outputs were regenerated after `ruff format` and are
+  identical to the first run.
+
+## 2026-12-02 Physics-sample driver (VBF H->inv, Z->mumu), validated on ttbar
+
+- New driver `scripts/physics_sample_eval.sh` for Rocky's VBFH125_ZZ4nu and
+  Zmumu ITk ntuples: inspect (tags, mu, HS multiplicity, flags), optional
+  HDF5 conversion, s8 + frozen peaks + GNN v2 e527 inference, chain metrics
+  at t = 0.94 with the >= 2-track rule, Table 4.1 and Ch. 7 summaries, plots,
+  summary.md / summary.json. HS metrics also per HS track multiplicity.
+- Validated on the note's 1,920 PU200 r16443 events: AMVF bit-identical,
+  PV-Finder within 0.35 statistical errors of every note number (only the
+  13 Nov cut consolidation differs). Eff. 83.06 vs 79.85%, Clean/truth
+  50.58 vs 30.92%, HS selection 95.05 vs 92.92%.
+- Files not on sneezy yet; polled every 30 min
+  (`scripts/physics_samples_poll.sh`). Details:
+  `docs/additional_studies/physics_samples_2026-12.md`.
