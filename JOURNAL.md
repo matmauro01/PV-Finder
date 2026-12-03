@@ -5786,14 +5786,17 @@ delete the leftover studies, keep the marked version visible, merge a clean note
   (AMVF 19,195); clean truth fraction 64.41 vs 61.12%; Eq. (1) and the
   one-to-one efficiency (first-step matching, 73.36%) unchanged. 55% of shared
   pairs are more than 1 sigma_pair apart, 6% more than 3 sigma, 13% more than 0.1694 mm.
-- Fig. 2.3 with PV-Finder vertices: A = 0.149 mm, B = 0.276, C = -0.034 mm
-  (chi2/ndf 9.0) vs AMVF on the same held-out events 0.145 / 0.312 / -0.026
-  (6.8); the curves agree to within a few percent for n_trk 2-75.
+- Fig. 2.3 with PV-Finder vertices: A = 0.150 mm, B = 0.287, C = -0.032 mm
+  (chi2/ndf 9.0) vs AMVF on the same held-out events 0.147 / 0.320 / -0.026
+  (6.9); the curves agree to within a few percent for n_trk 2-75. A code
+  review found the first version matched against all stored truth; the
+  reference matches only n_trk >= 2 truth. Fixed before commit (widths 1-2%
+  larger at low n_trk, ratio unchanged).
 - Efficiency vs truth n_trk and vs sum pT of truth-matched reco tracks, fakes
   and splits vs local density, and vertices per event vs mu (HL-LHC and low
   pile-up, MC and data) added with PV-Finder vs AMVF on the same events.
 - All analysis outputs were regenerated after `ruff format` and are
-  identical to the first run.
+  identical to the first run (item 7 then rerun with the fix).
 
 ## 2026-12-02 Physics-sample driver (VBF H->inv, Z->mumu), validated on ttbar
 

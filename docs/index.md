@@ -44,6 +44,7 @@ Project wiki. Each page describes the current state of one topic. Rewrite (don't
 - [**hllhc_final_numbers_2026-11-12**](evaluation/hllhc_final_numbers_2026-11-12.md) — **final HL-LHC numbers** at the frozen `hllhc` working point (s8, GNN v2 e527, t = 0.97, 0.17 mm; >= 2-track vertices after the GNN): one headline table with sources, every plot (paper main / backup), gates, odd findings
 - [hllhc_supplementary_2026-11-12](evaluation/hllhc_supplementary_2026-11-12.md) — Trey's side ntuple: identity check, HS metrics vs ITk local density, vertex classes per event (AMVF-note style) with fit-weight cross-check
 - [additional studies summary (PDF)](additional_studies/additional_studies_summary.pdf) — one-page status of the reviewer-requested studies
+- [eb_quick_numbers_2026-12](additional_studies/eb_quick_numbers_2026-12.md) — EB quick numbers: full track-count scan (max 1,103 of 1,536), HS 68% residual vs the 0.1 mm window, efficiency vs n_trk and sum pT, fakes/splits vs density, vertices vs mu, all-merged counting of shared peaks, Fig. 2.3 with PV-Finder
 - [paper_figures](evaluation/paper_figures.md) — figures and Table 1 for the short ATLAS paper: sources, conventions, open items
 - [vertex_association](evaluation/vertex_association.md) — GNN metrics
 
