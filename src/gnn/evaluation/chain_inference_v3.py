@@ -235,14 +235,15 @@ def main() -> None:
             g, n, pz, ph, ps = (
                 truth_graph(ev) if truth else s8_graph(ev, pvf, dm, device)
             )
+            # prune on the CPU graph first: HeteroData.to(device) moves in place
             g_dev: dict = {}
+            for kp in set(prune_k.values()):
+                gk = g if kp is None else prune_knn(g, kp)
+                g_dev[kp] = [gk, gk[("track", "to", "pv")].edge_index.numpy().copy()]
+            for v in g_dev.values():
+                v[0] = v[0].to(device)
             for name, model in gnns.items():
-                kp = prune_k[name]
-                if kp not in g_dev:
-                    gk = g if kp is None else prune_knn(g, kp)
-                    ei_k = gk[("track", "to", "pv")].edge_index.numpy().copy()
-                    g_dev[kp] = (gk.to(device), ei_k)
-                gk, ei = g_dev[kp]
+                gk, ei = g_dev[prune_k[name]]
                 with torch.no_grad():
                     sc = model.scores(gk).float().cpu().numpy()
                 out = top2_edges(sc, ei, n) if a.top2 else best_edges(sc, ei, n)
