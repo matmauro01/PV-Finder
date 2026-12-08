@@ -4,11 +4,9 @@ Rocky submitted ntuple jobs for two ITk samples with the training geometry:
 VBFH125_ZZ4nu (Higgs to invisible) and Zmumu. They run through the frozen
 note chain (Ch. 4 and 7), PV-Finder against AMVF on the same events.
 
-**Status (3 Dec, 15:15 ET):** driver built and validated on ttbar. The files
-never appeared on sneezy before the EB deadline (15:00 ET): polled every
-30 min from 2 Dec 19:09 to 3 Dec 15:12 (`scripts/physics_samples_poll.sh`,
-log in `outputs/12_02_2026_output/physics_samples/poll/`), and lxplus/EOS
-is not reachable from sneezy. Run the driver as soon as the path is known.
+**Status (8 Dec):** both samples evaluated with the frozen chain; results
+below and in note Appendix E (`sections/G_physics_processes.tex`). The 3 Dec
+deadline was missed because the files only reached EOS on 8 Dec.
 
 ## Driver
 
@@ -107,3 +105,65 @@ Converter check: `root_to_h5.py` reads all branches it needs and converts
 ## Results
 
 Pending: the files had not appeared by the EB deadline (3 Dec 15:00 ET).
+
+## Results (8 Dec 2026)
+
+Files (Rocky, EOS `.../Run4_MC21_ITk_LatestJuly2026/PhysicsPerf/`, copied to
+`data/run4_all_etas/PhysicsPerf/`):
+
+| Sample | File | Events | Used |
+|---|---|---:|---|
+| VBF H->ZZ->4nu | `ATLAS_PVFinderData_600026_VBFH125_ZZ4nu_e8481_s4494_r16633_PU200.root` (326 GB) | 4,956,000 | first 100,001 (skim made on lxplus with `rooteventselector -l 100000`, inclusive) |
+| Z->mumu | `ATLAS_PVFinderData_601190_Zmumu_e8481_s4494_r16637_PU200.root` (6 GB) | 99,800 | 99,774 (26 without any truth vertex dropped) |
+
+### Tags (AMI, `outputs/12_08_2026_output/physics_samples/ami/`)
+
+- All of them use geometry ATLAS-P2-RUN4-04-00-00 and conditions OFLCOND-MC21-SDR-RUN4-03. s4494 is Athena 25.0.25.
+- The ttbar tags differ only in the release:
+  - r16438 / r16443 use Athena 25.0.28;
+  - r16633 / r16638 use 25.0.34.
+- The mu = 200 and flat-mu tags differ only in the pile-up profile (preExec `CustomProfile`).
+- **r16637 (Zmumu)** is the same as r16633, except that it keeps the hard-scatter truth only:
+  - `digiSteeringConf` is StandardSignalOnlyTruth, where r16633 has StandardInTimeOnlyTruth;
+  - the pile-up HITS are s4492 (`TruthReductionScheme: SingleGenParticle`) instead of s4493.
+  - The file confirms it: one truth vertex per event.
+  - So efficiency, fakes, splits, categories, Clean/truth and Clean HS are **not measurable** on Zmumu.
+  - Valid on Zmumu: sigma_vtx-vtx (reco pairs only), HS reconstruction, HS selection, HS tracks on the HS vertex, HS purity and HS resolution.
+  - Unlabelled pile-up tracks count as "not HS", as the ~1% unlabelled tracks already do in ttbar.
+
+### VBF ordering check
+
+`scripts/eb_studies/physics_block_scan.py` ran on lxplus over all 4.96M entries, in blocks of 100k. Output: the JSON (deleted from lxplus /tmp after copying) is in `outputs/12_08_2026_output/physics_samples/vbf_block_scan.json`.
+- Every block has mu 190-210 (mean 200.00), BeamPosZ 0, sigma_z 50 mm, 1,335 tracks/event, 115.6 truth vertices (>= 2 tracks)/event, 99.98% one HS and a median HS multiplicity of 27.
+- Ranges over the 50 blocks: tracks/event 1,333.2-1,336.5, truth vertices (>= 2 tracks) 115.50-115.68, mean HS multiplicity 28.65-28.80, HS z mean -0.31 to +0.42 mm and spread 49.8-50.2 mm. All within statistical scatter.
+- No duplicate events: 0 repeated fingerprints (mu, NumRecoTrks, NumTruthVtx, HS z, first-track z0 and pT) in 4,956,000 entries.
+- So the first 100k are representative of the whole file.
+- Against all-eta ttbar at PU200: r16638 / r16443 give 1,307 tracks and 111 truth vertices per event at mean mu 192, which is consistent once scaled to mu 200.
+
+### PU200 results (PV-Finder (+GNN) / AMVF)
+
+| | ttbar (note, 1,920 ev) | VBF (100,001) | Zmumu (99,774) |
+|---|---|---|---|
+| Median HS tracks | 53 | 27 | 22 |
+| Efficiency [%] | 83.06 / 79.85 | 83.00 / 79.88 | n/a |
+| Fakes / event | 18.68 / 19.65 | 18.70 / 19.90 | n/a |
+| sigma_vtx-vtx [mm] | 0.218 / 0.305 | 0.221 / 0.305 | 0.221 / 0.305 |
+| HS within 0.1 mm [%] | 99.90 / 99.79 | 95.51 / 94.45 | 97.52 / 95.58 |
+| Clean/truth [%] | 50.58 / 30.92 | 49.70 / 30.07 | n/a |
+| HS selection, t = 0.94 [%] | 95.05 / 92.92 | 72.40 / 73.49 | 74.42 / 82.17 |
+| HS selection, t = 0 [%] | 92.66 / 92.92 | 72.85 / 73.49 | 83.92 / 82.17 |
+| HS tracks on HS vertex [%] | 87.90 / 74.11 | 79.73 / 71.32 | 78.75 / 71.87 |
+| HS resolution [um] | 9.52 / 10.24 | 21.46 / 22.25 | 17.59 / 18.67 |
+
+AMVF HS selection is the stored primary. The rule applied to the AMVF TTVA lists gives 89.11 / 70.25 / 80.04; the note does not use it.
+
+**Reading.**
+- Vertex finding does not depend on the process: on VBF every pile-up-driven number matches ttbar.
+- HS quantities follow the HS multiplicity. PV-Finder finds the HS more often than AMVF in both samples.
+- **Negative result: Zmumu HS selection is -7.8 points against AMVF.** The cause is the GNN cut t = 0.94.
+  - `scripts/eb_studies/physics_hs_track_diag.py`, first 2,000 events: of the HS tracks above 10 GeV that the GNN sends to the HS peak, 18.1% score below 0.94 in Zmumu, against 3.9% in ttbar (960 events). Only 75.6% of them stay on the HS vertex, against 86.6% on AMVF's primary.
+  - Losing a muon removes most of the Sum pT^2.
+  - Without the cut, Zmumu selection is 83.9%, above AMVF. On ttbar the cut instead helps (92.7 -> 95.1).
+  - So the score cut should be revisited for low-multiplicity / leptonic hard scatters. Not tested: whether p2c (per-track softmax, t = 0.40/0.50) fixes this.
+
+Outputs: `outputs/12_08_2026_output/physics_samples/{vbf,zmumu_v2}/` (`summary.md`, `summary.json`, plots). The first Zmumu run (`zmumu_failed_zero_truth/`) crashed in `chain_t_metrics.owned_fraction_counts` on events with no truth vertex at all, which never occur in ttbar. The rerun passes `ENTRIES` with those 26 events removed.

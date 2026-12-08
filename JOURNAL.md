@@ -5971,3 +5971,11 @@ docs/additional_studies/gnn_retrain_eb_2026-12.md.
   data/, home): no VBFH125_ZZ4nu or Zmumu ntuple appeared. lxplus is not
   reachable from sneezy. The validated driver is ready
   (`docs/additional_studies/physics_samples_2026-12.md`).
+
+## 2026-12-08 Physics samples (VBF, Zmumu) done; final EB note and replies
+
+- Rocky's VBF H->ZZ->4nu (600026, r16633) and Zmumu (601190, r16637) PU200 files, read from EOS via lxplus. AMI: same geometry, conditions and simulation as training; r16637 keeps hard-scatter truth only, so on Zmumu only sigma_vtx-vtx and HS quantities are valid.
+- VBF: first 100,001 of 4,956,000 events. Full-file block scan (`scripts/eb_studies/physics_block_scan.py`): all 50 blocks uniform, 0 duplicate events.
+- Vertex finding is process independent (VBF efficiency 83.00% against 83.06% on ttbar). PV-Finder finds the HS more often than AMVF on both. HS selection after the GNN is below AMVF on Zmumu (74.4 against 82.2%) because of the t = 0.94 score cut; 83.9% without it. Diagnosed with `scripts/eb_studies/physics_hs_track_diag.py`.
+- Note branch mm-eb-review-2026-12: new Appendix E, Sec. 3 (geometry, releases, GRLs applied, Run 2 MC vertices are AMVF), replies for G8, G9, G11-G14, G19 and the EB-meeting request. L681 truth-match cut still marked pending for the Run 4 files.
+- Details: `docs/additional_studies/physics_samples_2026-12.md`. PDFs in presentations/mattia/11_13_2026_paper/.
