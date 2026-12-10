@@ -151,7 +151,7 @@ Files (Rocky, EOS `.../Run4_MC21_ITk_LatestJuly2026/PhysicsPerf/`, copied to
 | HS within 0.1 mm [%] | 99.90 / 99.79 | 95.51 / 94.45 | 97.52 / 95.58 |
 | Clean/truth [%] | 50.58 / 30.92 | 49.70 / 30.07 | n/a |
 | HS selection, t = 0.94 [%] | 95.05 / 92.92 | 72.40 / 73.49 | 74.42 / 82.17 |
-| HS selection, t = 0 [%] | 92.66 / 92.92 | 72.85 / 73.49 | 83.92 / 82.17 |
+| HS selection, t = 0 [%] | 92.66 / 92.92 | 72.84 / 73.49 | 83.92 / 82.17 |
 | HS tracks on HS vertex [%] | 87.90 / 74.11 | 79.73 / 71.32 | 78.75 / 71.87 |
 | HS resolution [um] | 9.52 / 10.24 | 21.46 / 22.25 | 17.59 / 18.67 |
 
@@ -167,3 +167,12 @@ AMVF HS selection is the stored primary. The rule applied to the AMVF TTVA lists
   - So the score cut should be revisited for low-multiplicity / leptonic hard scatters. Not tested: whether p2c (per-track softmax, t = 0.40/0.50) fixes this.
 
 Outputs: `outputs/12_08_2026_output/physics_samples/{vbf,zmumu_v2}/` (`summary.md`, `summary.json`, plots). The first Zmumu run (`zmumu_failed_zero_truth/`) crashed in `chain_t_metrics.owned_fraction_counts` on events with no truth vertex at all, which never occur in ttbar. The rerun passes `ENTRIES` with those 26 events removed.
+
+### Checks added 10 Dec 2026
+
+- **Table fix.** VBF HS selection at t = 0 is 72,830 / 99,979 = 72.845%, which is 72.8 in the note, not 72.9 (it had been rounded twice). Fixed in Appendix E.
+- **Saved track diagnostic.** `physics_hs_track_diag.py` re-run and saved: `outputs/12_08_2026_output/physics_samples/hs_track_diag_zmumu_first2000.txt` (18.1% of 3,867 tracks) and `hs_track_diag_ttbar_test960.txt` (3.9% of 5,030). The 960 ttbar events are test-set events (r16443 entries 0-24,999). They are used only to explain the result, not to tune or select anything.
+- **Which tracks the cut removes.** `scripts/eb_studies/physics_flip_diag.py` on the first 10,000 Zmumu events, output `flip_diag_zmumu_first10000.txt`:
+  - 1,182 events are selected at t = 0 but lost at t = 0.94. In 91.2% of them the cut removes one of the two leading HS tracks above 20 GeV (the muons; the ntuple has no PDG id). The HS peak loses a median 98.9% of its sum pT^2.
+  - In the 7,159 events selected at both cuts, the figures are 11.0% and 0.5%.
+  - This is in Appendix E and the EB-meeting reply.

@@ -5979,3 +5979,16 @@ docs/additional_studies/gnn_retrain_eb_2026-12.md.
 - Vertex finding is process independent (VBF efficiency 83.00% against 83.06% on ttbar). PV-Finder finds the HS more often than AMVF on both. HS selection after the GNN is below AMVF on Zmumu (74.4 against 82.2%) because of the t = 0.94 score cut; 83.9% without it. Diagnosed with `scripts/eb_studies/physics_hs_track_diag.py`.
 - Note branch mm-eb-review-2026-12: new Appendix E, Sec. 3 (geometry, releases, GRLs applied, Run 2 MC vertices are AMVF), replies for G8, G9, G11-G14, G19 and the EB-meeting request. L681 truth-match cut still marked pending for the Run 4 files.
 - Details: `docs/additional_studies/physics_samples_2026-12.md`. PDFs in presentations/mattia/11_13_2026_paper/.
+
+## 2026-12-10 EB review audit before the hand-over to Lauren
+
+- Re-derived every Appendix E number from the outputs. One slip: VBF HS selection at t = 0 is 72.8, not 72.9 (rounded twice). Fixed.
+- Appendix D.1's 83.06% on r16443 is computed on entries 25,000-49,999 (not the test set); it equals the test-set value by coincidence.
+- sigma_vtx-vtx with truth-matched peaks only (`scripts/eb_studies/bins002_split_sigma.py`):
+  - the 0.02 mm gain is 12%, not 30%;
+  - the B +-10% effect is -7 / +9 um, not -18 / +16 um;
+  - the PV-Finder advantage over AMVF stays at about 60 um.
+  - Appendix D.1 and D.3 updated.
+- Zmumu: in 91% of the events the t = 0.94 cut loses, it removes a leading HS track above 20 GeV, and the vertex loses a median 99% of its sum pT^2 (`scripts/eb_studies/physics_flip_diag.py`). In Appendix E.
+- Run 364076 is in the standard 2018 GRL (cvmfs). arXiv:2309.12417 quotes 0.76 mm for AMVF on 13 TeV ttbar, consistent with the G12 answer (0.77 mm).
+- Merged origin/main (Lauren's accepts) into mm-eb-review-2026-12 (no conflicts). Note branch 9c5423f adds `doc/eb_replies/STATUS_2026-12.md` for Lauren. Nothing merged into main. PDFs rebuilt and copied to presentations/mattia/11_13_2026_paper/.

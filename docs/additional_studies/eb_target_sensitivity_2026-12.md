@@ -148,3 +148,24 @@ Production: sigma 0.218 / 0.220 mm. Width 4 is quoted in the note (Appendix
 D.3, Table D.2, note commit 6043114): same efficiency and HS efficiency,
 sigma_vtx-vtx about 30% lower, +0.4 splits per event. The cuts were set on
 these (non-test) events; CPU time of the 2,000-bin model not measured.
+
+## sigma_vtx-vtx with truth-matched peaks only (10 Dec 2026)
+
+sigma_vtx-vtx uses all peaks and no truth, so split and fake peaks near real vertices lower it. `scripts/eb_studies/bins002_split_sigma.py` refits it without split peaks, and with clean+merged peaks only. Peak labels come from the production matcher (0.17 mm). The 0.02 mm model is taken at the fake-matched cuts (width 4, integral 0.478 / 0.482). The "all" column reproduces the saved values.
+
+r16638 / r16443, in um:
+
+| | all peaks | without splits | clean+merged only |
+|---|---|---|---|
+| production s8 | 218.2 / 220.2 | 229.1 / 230.3 | 234.3 / 236.2 |
+| 0.02 mm, same fakes | 149.4 / 151.4 | 170.4 / 173.5 | 206.1 / 208.7 |
+| B+10% | 199.6 / 202.7 | 210.9 / 214.3 | 226.8 / 229.5 |
+| B-10% | 234.0 / 235.4 | 241.1 / 241.7 | 243.7 / 244.9 |
+| seed 7 | 215.4 / 217.9 | 225.8 / 229.0 | 231.9 / 233.1 |
+| AMVF | 298.6 / 303.4 | 300.7 / 305.4 | 293.6 / 297.4 |
+
+- The genuine 0.02 mm gain is 28 / 27 um (12%), not 69 um (30%). At the same number of fakes, the finer model's split and fake peaks fill the dip.
+- The target-width dependence is -7.5 / -6.7 and +9.4 / +8.7 um, not -18 / +16 um. The seed spread is 2.4 / 3.1 um.
+- The PV-Finder advantage over AMVF is 59 / 61 um with clean+merged peaks, against 80 / 83 um with all peaks. So the main-text comparison does not come from split or fake peaks.
+- Outputs: `outputs/12_03_2026_output/eb_compare/bins_split_sigma_{r16638,r16443}.json`, `bvariants_split_sigma.json`, `amvf_split_sigma.json`.
+- This is in Appendix D.1 and D.3 and the L201-206 reply. Note branch 9c5423f.
